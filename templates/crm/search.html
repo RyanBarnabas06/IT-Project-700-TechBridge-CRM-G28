@@ -1,0 +1,6 @@
+<form method="get" class="search-row" role="search">
+  <label class="visually-hidden" for="record-search">Search records</label>
+  <input id="record-search" name="q" value="{{ term }}" class="form-control" placeholder="{{ placeholder }}">
+  <button type="submit" class="btn btn-outline-secondary">Search</button>
+  {% if term %}<a class="clear-search" href="{{ reset_url }}">Clear</a>{% endif %}
+</form>

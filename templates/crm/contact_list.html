@@ -1,7 +1,14 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="d-flex justify-content-between mb-3"><h1 class="h3">Contacts</h1><a class="btn btn-dark" href="{% url 'contact_add' %}">Add contact</a></div>
-<form class="mb-3"><input name="q" value="{{ term }}" class="form-control" placeholder="Search contact, company or email"></form>
-<div class="card"><div class="table-responsive"><table class="table mb-0"><tr><th>Name</th><th>Company</th><th>Email</th><th>Owner</th><th></th></tr>{% for item in contacts %}<tr><td>{{ item }}</td><td>{{ item.company }}</td><td>{{ item.email }}</td><td>{{ item.assigned_to.username }}</td><td><a href="{% url 'contact_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5">No contacts found.</td></tr>{% endfor %}</table></div></div>
+<div class="page-header">
+  <div><h1>Contacts</h1><p class="page-description">The people linked to each customer business.</p></div>
+  <div class="page-actions"><a class="btn btn-dark" href="{% url 'contact_add' %}">Add contact</a></div>
+</div>
+{% url 'contact_list' as reset_url %}
+{% include 'crm/search.html' with placeholder='Search contact, company or email' %}
+<div class="table-wrap"><div class="table-responsive"><table class="table mb-0">
+  <thead><tr><th scope="col">Name</th><th scope="col">Company</th><th scope="col">Email</th><th scope="col">Owner</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <tbody>{% for item in contacts %}<tr><td class="record-name">{{ item }}</td><td>{{ item.company }}</td><td>{{ item.email }}</td><td>{{ item.assigned_to.username }}</td><td class="row-actions"><a href="{% url 'contact_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No contacts found.</td></tr>{% endfor %}</tbody>
+</table></div></div>
 {% endblock %}
 

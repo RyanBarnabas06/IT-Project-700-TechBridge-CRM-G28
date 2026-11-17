@@ -1,16 +1,21 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-0">Dashboard</h1><small class="text-muted">Quick view of your CRM work.</small></div></div>
-<div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-muted">Leads</small><div class="card-number">{{ lead_total }}</div></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-muted">Deals</small><div class="card-number">{{ deal_total }}</div></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-muted">Pipeline value</small><div class="card-number">R{{ pipeline_value|floatformat:2 }}</div></div></div></div>
-  <div class="col-md-4"><div class="card"><div class="card-body"><small class="text-muted">Activities in last 7 days</small><div class="card-number">{{ recent_activity_count }}</div></div></div></div>
+<div class="page-header">
+  <div><h1>Dashboard</h1><p class="page-description">Your visible customer work and open sales.</p></div>
+  <div class="page-actions"><a class="btn btn-dark" href="{% url 'activity_add' %}">Log activity</a></div>
 </div>
-<div class="card"><div class="card-body"><h2 class="h5">Recent activities</h2>
-  {% if recent_activities %}<table class="table table-sm"><tr><th>Type</th><th>Details</th><th>Owner</th><th>Date</th></tr>
-  {% for item in recent_activities %}<tr><td>{{ item.activity_type }}</td><td>{{ item.detail|truncatechars:60 }}</td><td>{{ item.owner.username }}</td><td>{{ item.created_at|date:'d M Y H:i' }}</td></tr>{% endfor %}</table>
-  {% else %}<p class="mb-0 text-muted">No activities logged yet.</p>{% endif %}
+<dl class="summary-grid">
+  <div class="summary-item"><dt>Leads</dt><dd>{{ lead_total }}</dd></div>
+  <div class="summary-item"><dt>Deals</dt><dd>{{ deal_total }}</dd></div>
+  <div class="summary-item"><dt>Open pipeline value</dt><dd>R{{ pipeline_value|floatformat:2 }}</dd></div>
+  <div class="summary-item"><dt>Activities in last 7 days</dt><dd>{{ recent_activity_count }}</dd></div>
+</dl>
+<div class="section-heading"><h2>Recent activities</h2><p>Latest five entries you can access</p></div>
+<div class="table-wrap"><div class="table-responsive">
+  <table class="table mb-0">
+    <thead><tr><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Owner</th><th scope="col">Date</th></tr></thead>
+    <tbody>{% for item in recent_activities %}<tr><td>{{ item.activity_type }}</td><td>{{ item.detail|truncatechars:60 }}</td><td>{{ item.owner.username }}</td><td class="date">{{ item.created_at|date:'d M Y H:i' }}</td></tr>{% empty %}<tr><td colspan="4" class="empty-row">No activities logged yet.</td></tr>{% endfor %}</tbody>
+  </table>
 </div></div>
 {% endblock %}
 

@@ -6,36 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TechBridge CRM</title>
   <link href="{% static 'vendor/bootstrap.min.css' %}" rel="stylesheet">
-  <style>
-    body { background: #f4f5f7; }
-    .navbar-brand { font-weight: 700; }
-    .card-number { font-size: 1.8rem; font-weight: 700; }
-    .table td, .table th { vertical-align: middle; }
-  </style>
+  <link href="{% static 'crm.css' %}" rel="stylesheet">
 </head>
-<body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+<body{% if not user.is_authenticated %} class="login-page"{% endif %}>
+  <nav class="navbar navbar-expand-lg navbar-dark app-nav" aria-label="Main navigation">
     <div class="container">
       <a class="navbar-brand" href="{% url 'dashboard' %}">TechBridge CRM</a>
       {% if user.is_authenticated %}
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
       <div class="collapse navbar-collapse" id="menu">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="{% url 'company_list' %}">Companies</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'contact_list' %}">Contacts</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'lead_list' %}">Leads</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'deal_list' %}">Deals</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'activity_list' %}">Activities</a></li>
+          <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link{% if '/companies/' in request.path %} active{% endif %}" href="{% url 'company_list' %}"{% if '/companies/' in request.path %} aria-current="page"{% endif %}>Companies</a></li>
+          <li class="nav-item"><a class="nav-link{% if '/contacts/' in request.path %} active{% endif %}" href="{% url 'contact_list' %}"{% if '/contacts/' in request.path %} aria-current="page"{% endif %}>Contacts</a></li>
+          <li class="nav-item"><a class="nav-link{% if '/leads/' in request.path %} active{% endif %}" href="{% url 'lead_list' %}"{% if '/leads/' in request.path %} aria-current="page"{% endif %}>Leads</a></li>
+          <li class="nav-item"><a class="nav-link{% if '/deals/' in request.path %} active{% endif %}" href="{% url 'deal_list' %}"{% if '/deals/' in request.path %} aria-current="page"{% endif %}>Deals</a></li>
+          <li class="nav-item"><a class="nav-link{% if '/activities/' in request.path %} active{% endif %}" href="{% url 'activity_list' %}"{% if '/activities/' in request.path %} aria-current="page"{% endif %}>Activities</a></li>
           {% if user.role == "ADMIN" %}<li class="nav-item"><a class="nav-link" href="/admin/">Staff admin</a></li>{% endif %}
         </ul>
-        <span class="navbar-text me-3">{{ user.username }} ({{ user.get_role_display }})</span>
+        <div class="staff-name">{{ user.username }}<small>{{ user.get_role_display }}</small></div>
         <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm">Logout</button></form>
       </div>
       {% endif %}
     </div>
   </nav>
   <main class="container pb-4">
-    {% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">{{ message }}</div>{% endfor %}
+    {% for message in messages %}<div role="status" class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">{{ message }}</div>{% endfor %}
     {% block content %}{% endblock %}
   </main>
   <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>

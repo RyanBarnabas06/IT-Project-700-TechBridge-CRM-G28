@@ -1,8 +1,21 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row"><div class="col-lg-7"><div class="card"><div class="card-body">
-  <h1 class="h4">{{ title }}</h1>
-  <form method="post">{% csrf_token %}{{ form.as_p }}<button class="btn btn-dark">Save</button> <a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a></form>
-</div></div></div></div>
+<div class="form-panel">
+  <h1>{{ title }}</h1>
+  <p class="form-intro">Fields marked * are required.</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="form-field{% if field.errors %} has-errors{% endif %}">
+        {{ field.label_tag }}{% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}
+        {{ field }}
+        {{ field.errors }}
+        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="form-actions"><button class="btn btn-dark">Save</button><a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a></div>
+  </form>
+</div>
 {% endblock %}
 
