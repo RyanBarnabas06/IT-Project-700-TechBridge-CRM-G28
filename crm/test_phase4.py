@@ -150,7 +150,7 @@ class Phase4Checks(TestCase):
         company = Company.objects.get(name='New Demo')
         self.client.post(reverse('company_edit', args=[company.pk]), {'name': 'Updated Demo', 'account_manager': self.rep.pk})
         response = self.client.get(reverse('company_list'), {'q': 'Updated'})
-        self.assertEqual(list(response.context['companies'].values_list('name', flat=True)), ['Updated Demo'])
+        self.assertEqual([company.name for company in response.context['companies']], ['Updated Demo'])
 
     def test_missing_required_contact_does_not_save(self):
         before = Contact.objects.count()

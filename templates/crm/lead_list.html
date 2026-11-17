@@ -1,14 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="page-header">
-  <div><h1>Leads</h1><p class="page-description">Customer enquiries and their current progress.</p></div>
-  <div class="page-actions"><a class="btn btn-outline-secondary" href="{% url 'export_csv' 'leads' %}?q={{ term|urlencode }}">Export CSV</a><a class="btn btn-dark" href="{% url 'lead_add' %}">Add lead</a></div>
-</div>
-{% url 'lead_list' as reset_url %}
-{% include 'crm/search.html' with placeholder='Search contact, source or status' %}
-<div class="table-wrap"><div class="table-responsive"><table class="table mb-0">
+<div class="page-header"><div><h1>Leads</h1><p class="page-description">Customer enquiries and their current progress.</p></div></div>
+<section class="workspace-panel" aria-label="Leads records">
+  <div class="workspace-toolbar">
+    {% url 'lead_list' as reset_url %}
+    {% include 'crm/search.html' with placeholder='Search contact, source or status' %}
+    <div class="page-actions"><a class="btn btn-outline-secondary" href="{% url 'export_csv' 'leads' %}?q={{ term|urlencode }}">Export CSV</a><a class="btn btn-dark" href="{% url 'lead_add' %}">Add lead</a></div>
+  </div>
+  <p class="records-caption">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}{% if term %} matching &ldquo;{{ term }}&rdquo;{% endif %}</p>
+<div class="table-responsive"><table class="table mb-0">
   <thead><tr><th scope="col">Contact</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Owner</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-  <tbody>{% for item in leads %}<tr><td class="record-name">{{ item.contact }}</td><td>{{ item.source }}</td><td>{{ item.status }}</td><td>{{ item.assigned_to.username }}</td><td class="row-actions"><a href="{% url 'lead_edit' item.pk %}">Edit</a>{% if item.status != 'Converted' and item.status != 'Lost' %}<form class="d-inline" method="post" action="{% url 'lead_convert' item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link">Convert</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No leads found.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+  <tbody>{% for item in leads %}<tr><td class="record-name">{{ item.contact }}</td><td>{{ item.source }}</td><td><span class="status-text status-{{ item.status|lower }}">{{ item.status }}</span></td><td>{{ item.assigned_to.username }}</td><td class="row-actions"><a href="{% url 'lead_edit' item.pk %}">Edit</a>{% if item.status != 'Converted' and item.status != 'Lost' %}<form class="d-inline" method="post" action="{% url 'lead_convert' item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link">Convert</button></form>{% endif %}</td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No leads found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include 'crm/pagination.html' %}
+</section>
 {% endblock %}
-

@@ -1,56 +1,55 @@
-TechBridge CRM - Windows demonstration
+TechBridge CRM - Windows application
 
 FIRST RUN
-1. Use Windows 10/11 x64. Download TechBridgeCRM_Windows_x64.zip and choose Extract All.
-2. Keep TechBridgeCRM.exe and the _internal folder together. Do not run it inside the
-   ZIP. No separate Python, Docker or database installation is needed.
-3. Open TechBridgeCRM.exe. Choose a password of at least ten characters when asked.
-   Nothing appears while typing the password; that is normal.
-4. The browser opens http://127.0.0.1:8000. If not, type that address yourself.
-5. Log in as admin, manager or rep with the password you chose. These are local demo
-   accounts. Only use fictional records. The admin manages users in Staff admin.
+1. Save the supplied TechBridgeCRM.exe in a folder you can access on Windows x64.
+2. Double-click it. The runtime and assets are embedded in this one EXE.
+3. In the setup window, choose and confirm a password of at least ten characters.
+   The password must also pass the account password checks.
+4. Setup creates fictional regional records and four initial accounts:
+   admin, manager, rep and rep_north. They initially use the password you chose.
+5. The control window opens the browser login page. Open CRM opens that page again.
+   Use the address shown by the control window rather than assuming a fixed port.
 
-USING IT
-Keep the application window open. Add a company, contact and lead, in that order.
-Convert the lead to a deal, set its value and log an activity. The manager sees all
-business records; the rep sees assigned records. Email activities are notes, not
-sent messages. Export is available for Companies, Leads and Deals.
-For fictional examples, stop the app and run Add sample records.cmd.
-To stop, press Ctrl+C in the application window. Closing the browser does not stop
-the server. Restart by opening TechBridgeCRM.exe. Internet is not needed after the
-complete ZIP has been downloaded and extracted, including styling and navigation.
+USING THE APPLICATION
+Keep the control window open. Closing the browser leaves the local server running.
+Closing the control window stops it. Reopen TechBridgeCRM.exe to return later.
 
-DATA AND BACKUPS
-Records: %LOCALAPPDATA%\TechBridgeCRM\crm.sqlite3
-Installation secret: local-settings.json in the same folder. Keep both private.
-A safety copy is made in the backups subfolder before each normal restart.
-Stop the app and run Backup.cmd to make a checked copy. Copy selected backups to a
-separate private drive as well: local copies cannot protect against a lost laptop.
-To restore, stop the app and run Restore.cmd. Paste the full backup path without
-quotes. Type RESTORE only if you intend to replace the current records. The previous
-database is backed up first. Restart normally and confirm the records are correct.
+Use the left menu to move between the dashboard and customer records. Search narrows
+a list. Clear returns to the full list you can access. Previous and Next move
+between pages of up to 25 records. Export CSV includes all permitted search matches,
+including matches on later pages.
 
-UPDATES AND REMOVAL
-Stop and back up first. Extract a new application ZIP to a new folder and run its
-EXE. Your default data folder stays separate. Do not copy another person's database
-over yours. Unpublished Phase 4 migration histories require manual reconciliation.
-To remove the program, delete its extracted folder. Records remain in the separate
-data folder; erase those only if you intend to delete them and have the backup needed.
+Add a company, contact and lead in that order. Convert an eligible lead to create a
+linked deal, then enter the proposal stage and value. Log an activity against one
+contact or one deal. Administrators maintain staff accounts through Staff admin.
 
-TROUBLESHOOTING
-- Already running: close the other TechBridge window first.
-- Port 8000 busy: stop the other local server, or launch from a terminal with
-  TechBridgeCRM.exe --port 8001 and use http://127.0.0.1:8001.
-- Missing _internal or DLL: extract the complete ZIP again, not only the EXE.
-- Windows warning: this student build is unsigned. Record the warning and ask the
-  team for help. Do not disable antivirus. Source setup is also available.
-- Forgotten password: an admin can change another account's password. If all access
-  is lost, keep a backup and ask for help; do not delete the database.
-- Upgrade stopped: keep the safety copy and correct the older data first. The app
-  does not silently delete or merge duplicate records.
+BACKUPS AND RESTORATION
+Back up records creates a dated SQLite copy. Restore backup opens a file chooser.
+Type RESTORE only when you intend to replace the current records with that copy.
+The launcher pauses the server, checks the selected database and makes a safety
+copy before replacement. After restoring, sign in and check a known recovered value.
+
+The data folder is %LOCALAPPDATA%\TechBridgeCRMGroup28. It contains crm.sqlite3,
+local-settings.json and a backups folder. Keep them private. Save selected backups
+on another private device too. The original Phase 5 folder, if present, is separate.
+
+UPDATING OR REMOVING THE APPLICATION
+Close the control window and keep a backup before replacing the EXE. The application
+file and records are stored separately. Deleting the EXE leaves the data folder
+available. Delete records only when that is intended and any needed backup exists.
+
+IF SOMETHING GOES WRONG
+- Already running: return to the existing TechBridge control window or close it.
+- Browser closed: use Open CRM in the control window.
+- Forgotten password: an authorised administrator can change another account's
+  password. Keep the database and ask for assistance if all account access is lost.
+- Windows warning: this project build is unsigned. Record the message and ask the
+  group for help. Do not disable antivirus to get around a warning.
+- A failed upgrade or restoration: retain the safety copy and the full error.
+  A failed recovery leaves the server stopped for attention.
 
 SCOPE
-This is a single-computer SQLite demonstration added in Phase 5 for easier setup.
-The source retains the PostgreSQL 16/Docker design. These are separate databases,
-not automatically synchronised. The EXE is not a network deployment or a Mac/Linux/
-ARM installer. Ryan and Logan must record their separate-computer acceptance checks.
+This Windows application uses a local SQLite database. PostgreSQL/Docker remains
+a separate source option. These databases do not synchronise automatically.
+The EXE is not a Mac, Linux or ARM installer. Fresh-PC and disconnected-network
+acceptance must have their own recorded checks.

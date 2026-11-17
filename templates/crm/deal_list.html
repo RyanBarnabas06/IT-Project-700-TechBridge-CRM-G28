@@ -1,14 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="page-header">
-  <div><h1>Deals</h1><p class="page-description">Proposals, sales stages and potential value.</p></div>
-  <div class="page-actions"><a class="btn btn-outline-secondary" href="{% url 'export_csv' 'deals' %}?q={{ term|urlencode }}">Export CSV</a><a class="btn btn-dark" href="{% url 'deal_add' %}">Add deal</a></div>
-</div>
-{% url 'deal_list' as reset_url %}
-{% include 'crm/search.html' with placeholder='Search deal or contact' %}
-<div class="table-wrap"><div class="table-responsive"><table class="table mb-0">
+<div class="page-header"><div><h1>Deals</h1><p class="page-description">Proposals, sales stages and potential value.</p></div></div>
+<section class="workspace-panel" aria-label="Deals records">
+  <div class="workspace-toolbar">
+    {% url 'deal_list' as reset_url %}
+    {% include 'crm/search.html' with placeholder='Search deal or contact' %}
+    <div class="page-actions"><a class="btn btn-outline-secondary" href="{% url 'export_csv' 'deals' %}?q={{ term|urlencode }}">Export CSV</a><a class="btn btn-dark" href="{% url 'deal_add' %}">Add deal</a></div>
+  </div>
+  <p class="records-caption">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}{% if term %} matching &ldquo;{{ term }}&rdquo;{% endif %}</p>
+<div class="table-responsive"><table class="table mb-0">
   <thead><tr><th scope="col">Deal</th><th scope="col">Contact</th><th scope="col">Stage</th><th scope="col" class="number">Value</th><th scope="col">Owner</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-  <tbody>{% for item in deals %}<tr><td class="record-name">{{ item.title }}</td><td>{{ item.contact }}</td><td>{{ item.stage }}</td><td class="number">R{{ item.value|floatformat:2 }}</td><td>{{ item.owner.username }}</td><td class="row-actions"><a href="{% url 'deal_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="6" class="empty-row">No deals found.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+  <tbody>{% for item in deals %}<tr><td class="record-name">{{ item.title }}</td><td>{{ item.contact }}</td><td><span class="status-text status-{{ item.stage|lower }}">{{ item.stage }}</span></td><td class="number">R{{ item.value|floatformat:2 }}</td><td>{{ item.owner.username }}</td><td class="row-actions"><a href="{% url 'deal_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="6" class="empty-row">No deals found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include 'crm/pagination.html' %}
+</section>
 {% endblock %}
-

@@ -1,21 +1,22 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="page-header">
-  <div><h1>Dashboard</h1><p class="page-description">Your visible customer work and open sales.</p></div>
+  <div><h1>Dashboard</h1><p class="page-description">The customer work and open sales your account can access.</p></div>
   <div class="page-actions"><a class="btn btn-dark" href="{% url 'activity_add' %}">Log activity</a></div>
 </div>
-<dl class="summary-grid">
-  <div class="summary-item"><dt>Leads</dt><dd>{{ lead_total }}</dd></div>
-  <div class="summary-item"><dt>Deals</dt><dd>{{ deal_total }}</dd></div>
-  <div class="summary-item"><dt>Open pipeline value</dt><dd>R{{ pipeline_value|floatformat:2 }}</dd></div>
-  <div class="summary-item"><dt>Activities in last 7 days</dt><dd>{{ recent_activity_count }}</dd></div>
-</dl>
-<div class="section-heading"><h2>Recent activities</h2><p>Latest five entries you can access</p></div>
-<div class="table-wrap"><div class="table-responsive">
-  <table class="table mb-0">
+<section class="summary-overview" aria-label="CRM totals">
+  <div class="pipeline-summary"><h2>Open pipeline value</h2><p class="pipeline-value">R{{ pipeline_value|floatformat:2 }}</p><p>Combined value of deals still in progress</p></div>
+  <dl class="summary-totals">
+    <div class="summary-item"><dt>Leads</dt><dd>{{ lead_total }}</dd><p>Customer enquiries</p></div>
+    <div class="summary-item"><dt>Deals</dt><dd>{{ deal_total }}</dd><p>Sales records</p></div>
+    <div class="summary-item"><dt>Activities</dt><dd>{{ recent_activity_count }}</dd><p>In the last 7 days</p></div>
+  </dl>
+</section>
+<section class="workspace-panel" aria-labelledby="recent-heading">
+  <div class="workspace-heading"><div><h2 id="recent-heading">Recent activities</h2><p>Latest five entries you can access</p></div><a href="{% url 'activity_list' %}">View all activities</a></div>
+  <div class="table-responsive"><table class="table mb-0">
     <thead><tr><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Owner</th><th scope="col">Date</th></tr></thead>
     <tbody>{% for item in recent_activities %}<tr><td>{{ item.activity_type }}</td><td>{{ item.detail|truncatechars:60 }}</td><td>{{ item.owner.username }}</td><td class="date">{{ item.created_at|date:'d M Y H:i' }}</td></tr>{% empty %}<tr><td colspan="4" class="empty-row">No activities logged yet.</td></tr>{% endfor %}</tbody>
-  </table>
-</div></div>
+  </table></div>
+</section>
 {% endblock %}
-

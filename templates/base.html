@@ -6,35 +6,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TechBridge CRM</title>
   <link href="{% static 'vendor/bootstrap.min.css' %}" rel="stylesheet">
-  <link href="{% static 'crm.css' %}" rel="stylesheet">
+  <link href="{% static 'workspace.css' %}" rel="stylesheet">
 </head>
 <body{% if not user.is_authenticated %} class="login-page"{% endif %}>
-  <nav class="navbar navbar-expand-lg navbar-dark app-nav" aria-label="Main navigation">
-    <div class="container">
-      <a class="navbar-brand" href="{% url 'dashboard' %}">TechBridge CRM</a>
-      {% if user.is_authenticated %}
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
-      <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Dashboard</a></li>
-          <li class="nav-item"><a class="nav-link{% if '/companies/' in request.path %} active{% endif %}" href="{% url 'company_list' %}"{% if '/companies/' in request.path %} aria-current="page"{% endif %}>Companies</a></li>
-          <li class="nav-item"><a class="nav-link{% if '/contacts/' in request.path %} active{% endif %}" href="{% url 'contact_list' %}"{% if '/contacts/' in request.path %} aria-current="page"{% endif %}>Contacts</a></li>
-          <li class="nav-item"><a class="nav-link{% if '/leads/' in request.path %} active{% endif %}" href="{% url 'lead_list' %}"{% if '/leads/' in request.path %} aria-current="page"{% endif %}>Leads</a></li>
-          <li class="nav-item"><a class="nav-link{% if '/deals/' in request.path %} active{% endif %}" href="{% url 'deal_list' %}"{% if '/deals/' in request.path %} aria-current="page"{% endif %}>Deals</a></li>
-          <li class="nav-item"><a class="nav-link{% if '/activities/' in request.path %} active{% endif %}" href="{% url 'activity_list' %}"{% if '/activities/' in request.path %} aria-current="page"{% endif %}>Activities</a></li>
-          {% if user.role == "ADMIN" %}<li class="nav-item"><a class="nav-link" href="/admin/">Staff admin</a></li>{% endif %}
-        </ul>
-        <div class="staff-name">{{ user.username }}<small>{{ user.get_role_display }}</small></div>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline-light btn-sm">Logout</button></form>
-      </div>
-      {% endif %}
+{% if user.is_authenticated %}
+  <header class="app-topbar">
+    <div class="page-context">
+      <button class="menu-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Toggle navigation"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#menu"></use></svg></button>
+      <span class="context-home">Workspace</span><span class="context-separator" aria-hidden="true">/</span>
+      <strong>{% if '/companies/' in request.path %}Companies{% elif '/contacts/' in request.path %}Contacts{% elif '/leads/' in request.path %}Leads{% elif '/deals/' in request.path %}Deals{% elif '/activities/' in request.path %}Activities{% else %}Dashboard{% endif %}</strong>
     </div>
-  </nav>
-  <main class="container pb-4">
-    {% for message in messages %}<div role="status" class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">{{ message }}</div>{% endfor %}
-    {% block content %}{% endblock %}
+    <div class="account-tools">
+      <div class="staff-account"><span class="staff-avatar" aria-hidden="true">{{ user.username|first|upper }}</span><div class="staff-name">{{ user.username }}<small>{{ user.get_role_display }}</small></div></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn logout-button">Logout</button></form>
+    </div>
+  </header>
+  <aside class="app-sidebar collapse" id="menu">
+    <a class="sidebar-brand" href="{% url 'dashboard' %}"><span class="brand-mark" aria-hidden="true">TB</span><span class="brand-word">TechBridge<small>MSP CRM</small></span></a>
+    <p class="nav-section">Workspace</p>
+    <nav aria-label="Main navigation">
+      <ul class="workspace-nav">
+        <li><a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#dashboard"></use></svg>Dashboard</a></li>
+        <li><a class="nav-link{% if '/companies/' in request.path %} active{% endif %}" href="{% url 'company_list' %}"{% if '/companies/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#companies"></use></svg>Companies</a></li>
+        <li><a class="nav-link{% if '/contacts/' in request.path %} active{% endif %}" href="{% url 'contact_list' %}"{% if '/contacts/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#contacts"></use></svg>Contacts</a></li>
+        <li><a class="nav-link{% if '/leads/' in request.path %} active{% endif %}" href="{% url 'lead_list' %}"{% if '/leads/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#leads"></use></svg>Leads</a></li>
+        <li><a class="nav-link{% if '/deals/' in request.path %} active{% endif %}" href="{% url 'deal_list' %}"{% if '/deals/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#deals"></use></svg>Deals</a></li>
+        <li><a class="nav-link{% if '/activities/' in request.path %} active{% endif %}" href="{% url 'activity_list' %}"{% if '/activities/' in request.path %} aria-current="page"{% endif %}><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#activities"></use></svg>Activities</a></li>
+        {% if user.role == 'ADMIN' %}<li><a class="nav-link" href="/admin/"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'workspace-icons.svg' %}#admin"></use></svg>Staff admin</a></li>{% endif %}
+      </ul>
+    </nav>
+    <div class="sidebar-note"><strong>TechBridge MSP CRM</strong>Staff workspace</div>
+  </aside>
+{% endif %}
+  <main{% if user.is_authenticated %} class="app-content"{% endif %}>
+    <div{% if user.is_authenticated %} class="content-width"{% endif %}>
+      {% for message in messages %}<div role="status" class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'warning' %}alert-warning{% else %}alert-success{% endif %}">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </div>
   </main>
   <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>
-

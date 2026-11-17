@@ -1,20 +1,25 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="login-wrap">
-  <div class="form-panel login-panel">
-    <h1>Sign in</h1>
-    <p class="form-intro">Open your TechBridge CRM workspace.</p>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.non_field_errors }}
-      {% for field in form %}
-        <div class="form-field{% if field.errors %} has-errors{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
-      {% endfor %}
-      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <button class="btn btn-dark w-100">Login</button>
-    </form>
-    <p class="login-footer mb-0">Use your staff account. Demo setup details are in the included guide.</p>
-  </div>
+<div class="login-layout">
+  <section class="login-story" aria-label="About TechBridge">
+    <div class="sidebar-brand"><span class="brand-mark" aria-hidden="true">TB</span><span class="brand-word">TechBridge<small>MSP CRM</small></span></div>
+    <div class="login-description"><h2>Customer records<br>and sales follow-ups</h2><p>Manage enquiries, keep contact details and follow each proposal through its sales stage.</p></div>
+    <p class="login-audience">For representatives, managers and administrators</p>
+  </section>
+  <section class="login-entry" aria-label="Staff login">
+    <div class="login-panel">
+      <p class="access-label">Staff access</p>
+      <h1>Sign in to your workspace</h1>
+      <p>Enter your staff username and password to continue.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form %}<div class="form-field{% if field.errors %} has-errors{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="btn btn-dark w-100">Login</button>
+      </form>
+      <div class="login-footer">Account access is managed by your administrator.</div>
+    </div>
+  </section>
 </div>
 {% endblock %}
-

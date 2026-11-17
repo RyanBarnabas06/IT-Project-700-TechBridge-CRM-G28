@@ -4,6 +4,7 @@ from django.db import DatabaseError, transaction
 from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db.models import Q, Sum
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,6 +14,7 @@ from .models import Activity, Company, Contact, Deal, Lead, User
 
 RECENT_DAYS = 7
 RECENT_LIMIT = 5
+PAGE_SIZE = 25
 SEARCH_FIELDS = {
     "companies": ["name", "industry", "email"],
     "leads": ["contact__first_name", "contact__last_name", "source", "status"],
@@ -39,6 +41,12 @@ def list_context(request, queryset, search_fields):
             condition |= Q(**{f"{field}__icontains": term})
         queryset = queryset.filter(condition)
     return queryset, term
+
+
+def page_records(request, queryset):
+    # A unique final sort key keeps records on stable pages when dates match.
+    ordered = queryset.order_by(*queryset.model._meta.ordering, "pk")
+    return Paginator(ordered, PAGE_SIZE).get_page(request.GET.get("page"))
 
 
 def limit_form_choices(form, user):
@@ -77,7 +85,8 @@ def dashboard(request):
 def company_list(request):
     companies = own_or_all(request.user, Company.objects.all(), "account_manager")
     companies, term = list_context(request, companies, SEARCH_FIELDS["companies"])
-    return render(request, "crm/company_list.html", {"companies": companies, "term": term})
+    page = page_records(request, companies)
+    return render(request, "crm/company_list.html", {"companies": page, "page_obj": page, "term": term})
 
 
 @login_required
@@ -101,7 +110,8 @@ def company_form(request, pk=None):
 def contact_list(request):
     contacts = own_or_all(request.user, Contact.objects.select_related("company", "assigned_to"), "assigned_to")
     contacts, term = list_context(request, contacts, ["first_name", "last_name", "company__name", "email"])
-    return render(request, "crm/contact_list.html", {"contacts": contacts, "term": term})
+    page = page_records(request, contacts)
+    return render(request, "crm/contact_list.html", {"contacts": page, "page_obj": page, "term": term})
 
 
 @login_required
@@ -124,7 +134,8 @@ def contact_form(request, pk=None):
 def lead_list(request):
     leads = own_or_all(request.user, Lead.objects.select_related("contact", "assigned_to"), "assigned_to")
     leads, term = list_context(request, leads, SEARCH_FIELDS["leads"])
-    return render(request, "crm/lead_list.html", {"leads": leads, "term": term})
+    page = page_records(request, leads)
+    return render(request, "crm/lead_list.html", {"leads": page, "page_obj": page, "term": term})
 
 
 @login_required
@@ -179,7 +190,8 @@ def convert_lead(request, pk):
 def deal_list(request):
     deals = own_or_all(request.user, Deal.objects.select_related("contact", "owner"), "owner")
     deals, term = list_context(request, deals, SEARCH_FIELDS["deals"])
-    return render(request, "crm/deal_list.html", {"deals": deals, "term": term})
+    page = page_records(request, deals)
+    return render(request, "crm/deal_list.html", {"deals": page, "page_obj": page, "term": term})
 
 
 @login_required
@@ -201,7 +213,8 @@ def deal_form(request, pk=None):
 @login_required
 def activity_list(request):
     activities = own_or_all(request.user, Activity.objects.select_related("owner", "contact", "deal"), "owner")
-    return render(request, "crm/activity_list.html", {"activities": activities})
+    page = page_records(request, activities)
+    return render(request, "crm/activity_list.html", {"activities": page, "page_obj": page})
 
 
 @login_required

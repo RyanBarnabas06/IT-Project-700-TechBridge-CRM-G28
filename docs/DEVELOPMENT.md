@@ -1,58 +1,72 @@
 # Working on TechBridge
 
-The business code is in `crm/`. Models hold the database rules, forms validate input,
-views check access and handle actions, and templates display the result. `desktop.py`
-is only the portable startup/backup wrapper. The SQLite demo and PostgreSQL source
-mode use the same CRM code. They do not share a database automatically.
+The business code is in `crm/`. Models define the database rules, forms validate
+input, views enforce access and handle actions, and templates display the result.
+`launch_crm.py` supplies the windowed SQLite workspace. `desktop.py` retains the
+earlier command-line startup/backup workflow. Neither launcher changes the
+business-model definitions.
 
 ## Source setup on Windows
 
-Install Python 3.12 x64 from the official Python distribution. In the project folder:
+Install Python 3.12 x64. From the source folder:
 
 ```powershell
 py -3.12 -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-lock.txt
-.venv\Scripts\python desktop.py
+.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.venv\Scripts\python.exe launch_crm.py
 ```
 
-The launcher creates local SQLite data under `%LOCALAPPDATA%\TechBridgeCRM` and asks
-for a password on first run. Do not set a real password in a committed script.
-For a separate fictional practice database:
-
-```powershell
-.venv\Scripts\python desktop.py --data-dir .\practice-data --sample-data
-```
-
-Keep that practice directory out of version control. The source setup needs internet
-to install packages; the portable release ZIP already contains its runtime.
+The windowed launcher asks for the first password and stores local records in
+`%LOCALAPPDATA%\TechBridgeCRMGroup28`. Keep that folder private. Source dependency
+installation requires internet. The build embeds the local runtime and assets.
 
 ## Tests
 
 ```powershell
 $env:USE_SQLITE = '1'
-.venv\Scripts\python manage.py test crm --verbosity 2
-.venv\Scripts\python manage.py check
-.venv\Scripts\python manage.py makemigrations --check --dry-run
+.venv\Scripts\python.exe manage.py test crm --verbosity 2
+.venv\Scripts\python.exe manage.py check
+.venv\Scripts\python.exe manage.py makemigrations --check --dry-run
 ```
 
-For PostgreSQL tests use a local test server, unset USE_SQLITE and set POSTGRES_HOST,
-POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER and POSTGRES_PASSWORD. The database user needs
-permission to create the isolated Django test database. Never point test scripts at
-someone else's live data. The test suite creates and destroys its test database.
+The suite includes pagination checks for ownership, search, stable pages and full
+CSV selection. Django creates and destroys its test database. Do not point tests
+at someone else's working data. To test PostgreSQL, unset USE_SQLITE and supply
+the appropriate POSTGRES_HOST, POSTGRES_PORT, POSTGRES_DB, POSTGRES_USER and
+POSTGRES_PASSWORD for an isolated local test server. Its user needs permission to
+create the test database.
+
+## One-file Windows build
+
+```powershell
+.venv\Scripts\python.exe -m pip install pyinstaller==6.22.3
+.\build_workspace.ps1
+```
+
+The helper defaults to `.venv\Scripts\python.exe`. Set `-PythonExecutable` when
+using another prepared Python 3.12 x64 environment. The output is the single
+`dist/TechBridgeCRM.exe`. Run it in a new folder, create an isolated workspace and
+check login, role access, validation, conversion, pagination, CSV and recovery.
+Keep the source, dependency licences and test evidence with the project handover.
+Do not weaken PowerShell policy to run a script. If policy blocks it, ask the
+administrator to use the permitted build workflow.
+
+`build_windows.ps1` and `desktop.py` retain the original console/folder build for
+compatibility. That output requires its whole `_internal` folder. It is distinct
+from the presentation one-file build.
 
 ## PostgreSQL with Docker
 
-Follow README.md and replace all placeholders in `.env.example` when making `.env`.
-Compose runs the data preflight, migrations, demo-user setup and static collection,
-then starts Waitress. It exposes only 127.0.0.1:8000. PostgreSQL stays inside the
-Compose network. `docker compose down` retains the named database volume; `down -v`
-removes it and must not be used for an ordinary stop.
+Follow README.md and replace the placeholders when copying `.env.example` to `.env`.
+Compose starts PostgreSQL and the Django web service, then exposes the application
+on `127.0.0.1:8000`. `docker compose down` retains the named data volume. Adding
+`-v` removes it. The windowed SQLite workspace does not share that database.
 
 ## PostgreSQL backup and separate restore
 
-The following commands use the default database/user names from `.env.example`.
-Adjust the names if your local settings differ. Do not overwrite a working database.
-The Docker command path still needs independent installation verification.
+Use a new dated backup filename and a separate empty restore database. These
+commands use the default names from `.env.example`; adjust them to the actual
+local configuration. Record the recovery result rather than assuming success.
 
 ```powershell
 New-Item -ItemType Directory -Force backups
@@ -64,39 +78,18 @@ docker compose exec -T db pg_restore -U techbridge --exit-on-error -d techbridge
 docker compose exec -T db psql -U techbridge -d techbridge_restore_check -c "SELECT count(*) FROM crm_company;"
 ```
 
-Use a new dated filename for later backups. If the restore-check database already
-exists, choose another empty database name; do not drop existing data automatically.
-Keep backups private and copy selected backups to another device.
+If the restore-check database exists, choose another empty database. Do not remove
+working records automatically. Keep backups private and copy selected backups to
+another device.
 
-## Building the Windows package
+## Migration history and limits
 
-Build on Windows x64 using Python 3.12. Install the runtime lock file, then:
+Preserve migrations 0002 through 0005 and any applied history. Data preflight
+rejects invalid older records so they can be backed up and corrected. An unrelated
+unpublished migration history needs reconciliation instead of faking migrations.
 
-```powershell
-.venv\Scripts\python -m pip install pyinstaller==6.22.3
-# Run the commands in build_windows.ps1 using the activated .venv.
-.venv\Scripts\Activate.ps1
-.\build_windows.ps1
-```
-
-Do not weaken PowerShell policy to run the helper; its commands can be run manually
-with `.venv\Scripts\python` if script execution is restricted. Distribute the complete
-`dist/TechBridgeCRM` folder, not just the EXE. Add INSTALL_WINDOWS.txt, Backup.cmd,
-Restore.cmd and Add sample records.cmd. Include dependency licences and the source
-revision/manifest. Test the resulting ZIP after extracting it to a new directory.
-
-## Migration history
-
-Tokelo's 0002, 0003 and 0004 migrations are preserved. 0005 adds the remaining design
-rules. Do not renumber or delete applied migrations. The data preflight stops invalid
-legacy records without deleting them. Back up and correct records before retrying.
-The unpublished local 0002_phase4_integrity branch is not this migration history;
-its databases require a reviewed reconciliation rather than faking migrations.
-
-## Limits
-
-This is a local academic demo. Public production use needs a separate security and
-deployment review, including HTTPS, abuse protection, auditing and backup operations.
-SQLite does not have PostgreSQL row-level SELECT FOR UPDATE locking. Use the
-PostgreSQL path for demonstrating that concurrency behaviour. Keep secrets, user
-databases, private learning notes and correspondence out of this repository.
+This is a local academic application. Wider deployment needs separate work on
+HTTPS, encrypted storage, abuse protection, auditing and backup operations. SQLite
+does not provide PostgreSQL's row-level SELECT FOR UPDATE locking. Check that
+concurrency behaviour through the PostgreSQL configuration. Keep secrets, databases,
+private member learning notes and correspondence outside the public repository.

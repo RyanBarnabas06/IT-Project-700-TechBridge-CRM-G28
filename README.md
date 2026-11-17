@@ -1,66 +1,64 @@
 # TechBridge MSP CRM
 
-Group 28's ITP700 project for a fictional IT support business. We keep companies,
-contacts, leads, deals and follow-up notes in one place.
+Group 28's ITP700 project for a fictional IT support business. The CRM connects
+companies, contacts, enquiries, deals and follow-up notes.
 
-## Run the Windows demo
+## Open the Windows application
 
-Download the Windows application ZIP from the Phase 5 handover, choose **Extract All**,
-and open **TechBridgeCRM.exe**. Keep its `_internal` folder beside it. You do not need
-Python or Docker for this package. It works offline after download.
+Use the `TechBridgeCRM.exe` supplied with the presentation handover. Double-click
+it and choose a password on first run. Sign in as `rep`, `rep_north`, `manager` or
+`admin` with that password. The administrator can maintain staff accounts.
 
-Choose a password on the first run. Log in as `admin`, `manager` or `rep` with that
-password. Open `http://127.0.0.1:8000`. Keep the application window open and press
-Ctrl+C there to stop it. See [Windows instructions](INSTALL_WINDOWS.txt).
+Keep the TechBridge control window open while using the browser. Its **Open CRM**,
+**Back up records** and **Restore backup** buttons manage the local workspace.
+Closing that window stops the server. See [Windows instructions](INSTALL_WINDOWS.txt).
 
-The Windows demo uses SQLite on one computer. The PostgreSQL/Docker source option
-below keeps the original Phase 4 setup. Each option has its own database.
+The presentation build is one Windows x64 EXE with its runtime and local assets
+embedded. Python and Docker are needed only for the separate source workflows.
+The application saves SQLite records under `%LOCALAPPDATA%\TechBridgeCRMGroup28`.
 
 ## Basic workflow
 
-1. Add a company and then its contact.
-2. Add a lead and record its source.
-3. Convert it to a deal, then update the value and stage.
-4. Log a call, email, meeting or note against one contact or deal.
-5. Check the dashboard, search or export Companies, Leads or Deals to CSV.
+1. Add a company and a contact at that company.
+2. Record a lead and its enquiry source.
+3. Convert the eligible lead, then edit the new deal's stage and value.
+4. Log an activity against one contact or one deal.
+5. Review the dashboard, search lists or export Companies, Leads and Deals to CSV.
 
-Admins and managers see all business records. Representatives see assigned records.
-Only an administrator with staff access manages users. Email activities are notes;
-this app does not send emails or take payments.
+Representatives see their assigned or owned records. Managers and administrators
+can review business records across staff. Staff administration also requires the
+appropriate account permissions. Email activities record notes about emails.
 
-## Run from source with PostgreSQL
+## What changed after Phase 5
 
-Install and start Docker Desktop with Compose. Download or clone this repository.
-Copy `.env.example` to `.env` and replace all `CHANGE_ME` values. Keep `.env` private.
-From the project folder run:
+The presentation build adds a revised interface, 25-row list pages, fictional
+regional starting records and a windowed first-run/backup launcher. The CRM models,
+migration sequence, access rules and conversion transaction remain the submitted
+foundation. The submitted report remains a record of its original build and tests.
+See [presentation build notes](docs/PRESENTATION_BUILD.md) for the change details.
 
-```powershell
-docker compose up --build
-```
+## Run or rebuild from source
 
-Open `http://127.0.0.1:8000`. Use `admin`, `manager` or `rep` and your `DEMO_PASSWORD`.
-The first build needs internet. Later offline starts require the images and packages
-to have been downloaded already. Stop with Ctrl+C, then `docker compose down`.
-**Do not add `-v`: that deletes the database volume.**
+Use Python 3.12 x64 and `requirements-lock.txt`. Run `python launch_crm.py` from
+the installed source environment to open the windowed SQLite application.
+[Developer notes](docs/DEVELOPMENT.md) cover setup, tests and the one-file build.
 
-## Data and backups
+The original PostgreSQL 16/Docker option remains available. Install Docker Desktop,
+copy `.env.example` to `.env`, replace its placeholders and keep `.env` private.
+From the source folder run `docker compose up --build`, then open
+`http://127.0.0.1:8000`. That option uses `admin`, `manager` and `rep` with the
+password chosen in `DEMO_PASSWORD`. It has a separate database from the EXE.
+Stop with Ctrl+C and `docker compose down`. Adding `-v` deletes its database volume.
 
-The Windows demo saves to `%LOCALAPPDATA%\TechBridgeCRM`. Stop it and run `Backup.cmd`.
-Use `Restore.cmd` only to replace records with a selected backup; it saves the current
-database first. Keep a backup in a separate private location too.
+## Data and limits
 
-Docker saves PostgreSQL data in a named volume. See [developer notes](docs/DEVELOPMENT.md)
-for source setup, tests, backup/restore and building the EXE.
+Initial regional records are fictional and use reserved `.test` email addresses.
+Never commit working databases, passwords, backups or local settings. Copy selected
+backups to another private device, since a copy on the same laptop cannot cover
+loss of that laptop.
 
-## If it does not start
-
-Extract the entire ZIP, close other TechBridge windows and check port 8000 is free.
-Do not disable antivirus for a warning. Send the exact message to the group.
-For Docker, check `.env` and that Docker Desktop is running.
-
-## Project status
-
-See [verification](docs/PHASE5_VERIFICATION.md) for actual checks and limitations.
-Both modes are local assessment demos, not public production deployments. Use
-fictional records. Second-computer acceptance is recorded separately.
-Private member guides and correspondence are not kept in this repository.
+Django hashes account passwords. This local application uses loopback HTTP and
+ordinary SQLite/backup file storage. A public or shared deployment needs a separate
+review of HTTPS, encrypted storage and operational security. This repository does
+not claim that a fresh computer or a disconnected network has passed acceptance
+unless a separate test record supports that result.

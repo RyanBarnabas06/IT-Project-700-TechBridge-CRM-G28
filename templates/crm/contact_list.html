@@ -1,14 +1,17 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="page-header">
-  <div><h1>Contacts</h1><p class="page-description">The people linked to each customer business.</p></div>
-  <div class="page-actions"><a class="btn btn-dark" href="{% url 'contact_add' %}">Add contact</a></div>
-</div>
-{% url 'contact_list' as reset_url %}
-{% include 'crm/search.html' with placeholder='Search contact, company or email' %}
-<div class="table-wrap"><div class="table-responsive"><table class="table mb-0">
+<div class="page-header"><div><h1>Contacts</h1><p class="page-description">The people linked to each customer business.</p></div></div>
+<section class="workspace-panel" aria-label="Contacts records">
+  <div class="workspace-toolbar">
+    {% url 'contact_list' as reset_url %}
+    {% include 'crm/search.html' with placeholder='Search contact, company or email' %}
+    <div class="page-actions"><a class="btn btn-dark" href="{% url 'contact_add' %}">Add contact</a></div>
+  </div>
+  <p class="records-caption">{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}{% if term %} matching &ldquo;{{ term }}&rdquo;{% endif %}</p>
+<div class="table-responsive"><table class="table mb-0">
   <thead><tr><th scope="col">Name</th><th scope="col">Company</th><th scope="col">Email</th><th scope="col">Owner</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
   <tbody>{% for item in contacts %}<tr><td class="record-name">{{ item }}</td><td>{{ item.company }}</td><td>{{ item.email }}</td><td>{{ item.assigned_to.username }}</td><td class="row-actions"><a href="{% url 'contact_edit' item.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No contacts found.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+</table></div>
+{% include 'crm/pagination.html' %}
+</section>
 {% endblock %}
-

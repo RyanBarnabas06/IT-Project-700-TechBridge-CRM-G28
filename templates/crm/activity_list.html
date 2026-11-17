@@ -1,12 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="page-header">
-  <div><h1>Activities</h1><p class="page-description">Calls, emails, meetings and follow-up notes.</p></div>
-  <div class="page-actions"><a class="btn btn-dark" href="{% url 'activity_add' %}">Log activity</a></div>
-</div>
-<div class="table-wrap"><div class="table-responsive"><table class="table mb-0">
+<div class="page-header"><div><h1>Activities</h1><p class="page-description">Calls, emails, meetings and follow-up notes.</p></div><div class="page-actions"><a class="btn btn-dark" href="{% url 'activity_add' %}">Log activity</a></div></div>
+<section class="workspace-panel" aria-label="Activity records"><div class="workspace-heading"><div><h2>Recorded follow-ups</h2><p>{{ page_obj.paginator.count }} record{{ page_obj.paginator.count|pluralize }}</p></div></div><div class="table-responsive"><table class="table mb-0">
   <thead><tr><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Linked record</th><th scope="col">Owner</th><th scope="col">Date</th></tr></thead>
   <tbody>{% for item in activities %}<tr><td>{{ item.activity_type }}</td><td>{{ item.detail }}</td><td>{% if item.contact %}{{ item.contact }}{% else %}{{ item.deal }}{% endif %}</td><td>{{ item.owner.username }}</td><td class="date">{{ item.created_at|date:'d M Y H:i' }}</td></tr>{% empty %}<tr><td colspan="5" class="empty-row">No activities found.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+</table></div>{% include 'crm/pagination.html' %}
+</section>
 {% endblock %}
-

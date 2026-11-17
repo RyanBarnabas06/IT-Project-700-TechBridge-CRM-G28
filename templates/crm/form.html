@@ -1,9 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="form-panel">
-  <h1>{{ title }}</h1>
-  <p class="form-intro">Fields marked * are required.</p>
-  <form method="post">
+  <div class="form-panel-header"><h1>{{ title }}</h1><p class="form-intro">Record details. Fields marked * are required.</p></div>
+  <form method="post" class="record-form">
     {% csrf_token %}
     {{ form.non_field_errors }}
     {% for field in form %}
@@ -18,4 +17,3 @@
   </form>
 </div>
 {% endblock %}
-
