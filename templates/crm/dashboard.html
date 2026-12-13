@@ -12,6 +12,39 @@
     <div class="summary-item"><dt>Activities</dt><dd>{{ recent_activity_count }}</dd><p>In the last 7 days</p></div>
   </dl>
 </section>
+
+<section class="workspace-panel followup-summary" aria-labelledby="followup-summary-heading">
+  <div class="workspace-heading">
+    <div>
+      <h2 id="followup-summary-heading">Follow-up Summary</h2>
+      <p>Overview of customer follow-ups and upcoming actions.</p>
+    </div>
+  </div>
+
+  <div class="followup-summary-cards">
+    <div class="followup-card due-today">
+      <div>
+        <span>Due Today</span>
+        <strong>{{ followup_due_today }}</strong>
+      </div>
+    </div>
+
+    <div class="followup-card overdue">
+      <div>
+        <span>Overdue</span>
+        <strong>{{ followup_overdue }}</strong>
+      </div>
+    </div>
+
+    <div class="followup-card upcoming">
+      <div>
+        <span>Upcoming</span>
+        <strong>{{ followup_upcoming }}</strong>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="workspace-panel" aria-labelledby="recent-heading">
   <div class="workspace-heading"><div><h2 id="recent-heading">Recent activities</h2><p>Latest five entries you can access</p></div><a href="{% url 'activity_list' %}">View all activities</a></div>
   <div class="table-responsive"><table class="table mb-0">

@@ -1,0 +1,105 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>Follow-ups</h1>
+    <p class="page-description">
+      Scheduled customer calls, emails and meetings.
+    </p>
+  </div>
+</div>
+
+<section class="workspace-panel" aria-label="Follow-up records">
+
+  <div class="workspace-toolbar">
+  {% url 'followup_list' as reset_url %}
+  {% include 'crm/search.html' with placeholder='Search contact, lead or status' %}
+
+  <div class="page-actions">
+    <a class="btn btn-outline-secondary" href="{% url 'export_csv' 'followups' %}?q={{ term|urlencode }}">Export CSV</a>
+    <a class="btn btn-dark" href="{% url 'followup_add' %}">Add follow-up</a>
+  </div>
+</div>
+
+<p class="records-caption">
+  {{ page_obj.paginator.count }}
+  record{{ page_obj.paginator.count|pluralize }}
+  {% if term %} matching &ldquo;{{ term }}&rdquo;{% endif %}
+</p>
+
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th scope="col">Contact</th>
+          <th scope="col">Related lead</th>
+          <th scope="col">Type</th>
+          <th scope="col">Scheduled for</th>
+          <th scope="col">Notes</th>
+          <th scope="col">Status</th>
+          <th scope="col">Assigned to</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for item in followups %}
+        <tr>
+          <td class="record-name">
+            {{ item.contact }}
+          </td>
+
+          <td>
+            {% if item.lead %}
+              {{ item.lead }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+
+          <td>{{ item.follow_up_type }}</td>
+
+          <td>
+            {{ item.scheduled_for|date:"d M Y, H:i" }}
+          </td>
+
+          <td>
+            {% if item.notes %}
+              {{ item.notes|truncatewords:12 }}
+            {% else %}
+              —
+            {% endif %}
+          </td>
+
+          <td>
+            <span class="status-text status-{{ item.status|lower }}">
+              {{ item.status }}
+            </span>
+          </td>
+
+          <td>{{ item.assigned_to.username }}</td>
+
+          <td class="row-actions">
+            <a href="{% url 'followup_edit' item.pk %}">Edit</a>
+          </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+          <td colspan="8" class="empty-row">
+            No follow-ups found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% include 'crm/pagination.html' %}
+
+</section>
+
+{% endblock %}

@@ -1,19 +1,76 @@
+
 {% extends 'base.html' %}
+
 {% block content %}
 <div class="form-panel">
-  <div class="form-panel-header"><h1>{{ title }}</h1><p class="form-intro">Record details. Fields marked * are required.</p></div>
+  <div class="form-panel-header">
+    <h1>{{ title }}</h1>
+    <p class="form-intro">Record details. Fields marked * are required.</p>
+  </div>
+
   <form method="post" class="record-form">
     {% csrf_token %}
     {{ form.non_field_errors }}
+
     {% for field in form %}
       <div class="form-field{% if field.errors %} has-errors{% endif %}">
-        {{ field.label_tag }}{% if field.field.required %}<span class="required-mark" aria-hidden="true">*</span>{% endif %}
+        {{ field.label_tag }}
+        {% if field.field.required %}
+          <span class="required-mark" aria-hidden="true">*</span>
+        {% endif %}
         {{ field }}
         {{ field.errors }}
-        {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+        {% if field.help_text %}
+          <span class="helptext">{{ field.help_text }}</span>
+        {% endif %}
       </div>
     {% endfor %}
-    <div class="form-actions"><button class="btn btn-dark">Save</button><a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a></div>
+
+    <div class="form-actions">
+      <button class="btn btn-dark">Save</button>
+      <a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a>
+    </div>
   </form>
 </div>
+
+{% if form.lead %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const contactField = document.getElementById("id_contact");
+    const leadField = document.getElementById("id_lead");
+
+    if (!contactField || !leadField) return;
+
+    const endpoint = "{% url 'followup_leads_for_contact' %}";
+
+    contactField.addEventListener("change", function () {
+        const contactId = contactField.value;
+
+        leadField.innerHTML = '<option value="">---------</option>';
+
+        if (!contactId) return;
+
+        fetch(endpoint + "?contact_id=" + encodeURIComponent(contactId))
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Unable to load leads.");
+                }
+                return response.json();
+            })
+            .then(data => {
+                data.leads.forEach(lead => {
+                    const option = document.createElement("option");
+                    option.value = lead.id;
+                    option.textContent = lead.label;
+                    leadField.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error("Lead dropdown error:", error);
+            });
+    });
+});
+</script>
+{% endif %}
+
 {% endblock %}
